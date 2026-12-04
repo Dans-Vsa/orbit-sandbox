@@ -1,0 +1,12 @@
+{
+  "name": "orbit-sandbox",
+  "version": "0.1.0",
+  "description": "Interactive 2D gravity sandbox: fling planets and watch them orbit",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "python -m http.server 8000"
+  }
+}
