@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Sandbox</title>
+  <meta name="description" content="Fling planets around a star in an interactive 2D gravity sandbox.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="space" role="img" aria-label="Gravity simulation. Drag to launch a planet, or use the Add orbit button."></canvas>
+  <header>
+    <h1>Orbit Sandbox</h1>
+    <p>Drag anywhere to launch a planet</p>
+  </header>
+  <footer>
+    <p id="count" aria-live="polite"></p>
+    <div>
+      <button type="button" id="add">Add orbit</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </footer>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
