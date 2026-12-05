@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  G, SOFTENING, STAR_MASS, accelerations, createBody, launchBody, orbitingBody, step, withinRange,
+  G, SOFTENING, STAR_MASS, accelerations, createBody, launchBody, mergeCollisions, orbitingBody, radius, step,
+  withinRange,
 } from '../src/physics.js';
 
 const run = (bodies, seconds, dt = 1 / 240) => {
@@ -66,4 +67,25 @@ test('launchBody turns a drag into a velocity', () => {
 test('withinRange drops bodies that escaped', () => {
   const near = createBody({ x: 10 });
   assert.deepEqual(withinRange([near, createBody({ x: 1e6 })], 1000), [near]);
+});
+
+test('colliding bodies merge and conserve mass and momentum', () => {
+  const light = createBody({ x: 0, vx: 30, mass: 100 });
+  const heavy = createBody({ x: 4, vx: -10, vy: 8, mass: 300 });
+  const merged = mergeCollisions([light, heavy]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0], heavy);
+  assert.deepEqual([heavy.mass, heavy.x, heavy.vx, heavy.vy], [400, 3, 0, 6]);
+});
+
+test('separate bodies are left alone', () => {
+  const bodies = [createBody(), createBody({ x: radius(100) * 2 })];
+  assert.deepEqual(mergeCollisions(bodies), bodies);
+});
+
+test('a chain of overlaps collapses into one body', () => {
+  const bodies = [createBody(), createBody({ x: 10 }), createBody({ x: 5 })];
+  const merged = mergeCollisions(bodies);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].mass, 300);
 });
