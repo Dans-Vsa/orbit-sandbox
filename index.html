@@ -17,6 +17,23 @@
   <footer>
     <p id="count" aria-live="polite"></p>
     <div>
+      <label>Mass
+        <select id="mass">
+          <option value="100" selected>Small</option>
+          <option value="1000">Medium</option>
+          <option value="10000">Large</option>
+          <option value="100000">Giant</option>
+        </select>
+      </label>
+      <label>Speed
+        <select id="speed">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+        </select>
+      </label>
+      <button type="button" id="pause">Pause</button>
       <button type="button" id="add">Add orbit</button>
       <button type="button" id="reset">Reset</button>
     </div>

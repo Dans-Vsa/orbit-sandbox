@@ -12,10 +12,11 @@ header { top: 0; }
 footer { bottom: 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
 h1 { font-family: "D-DIN-Bold", "Arial Narrow", Arial, sans-serif; font-size: 48px; line-height: 0.95; letter-spacing: 0.96px; }
 header p, footer p { font-size: 12px; line-height: 2; letter-spacing: 0.96px; }
-footer div { display: flex; gap: 12px; }
-button {
+footer div { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+label { display: flex; gap: 8px; align-items: center; font-size: 12px; letter-spacing: 0.96px; pointer-events: auto; }
+button, select {
   pointer-events: auto;
-  background: transparent;
+  background: #000;
   color: #fff;
   border: 1px solid #fff;
   border-radius: 32px;
@@ -26,8 +27,10 @@ button {
   cursor: pointer;
 }
 button:hover { background: #f0f0fa; color: #000; }
-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+select { padding: 14px 16px; }
+button:focus-visible, select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 600px) {
   header, footer { padding: 16px; }
+  button { padding: 14px 18px; }
   h1 { font-size: 40px; }
 }
