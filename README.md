@@ -8,13 +8,21 @@ An interactive 2D gravity sandbox for the browser: fling planets around a star a
 - [x] Drag to launch a planet (mouse, touch or pen)
 - [x] "Add orbit" button for a random circular orbit (keyboard accessible)
 - [x] Responsive full-screen canvas, sharp on high-DPI screens
-- [ ] Collisions, trails, trajectory preview, time controls
+- [x] Collisions: touching bodies merge, conserving mass and momentum
+- [x] Orbit trails and a dotted trajectory preview while you drag
+- [x] Pause, simulation speed (0.5x to 4x) and four planet masses
 - [ ] Scene presets, pan and zoom, shareable URLs
 - [ ] Touch polish, CI, v1.0.0 release
 
 ## Tech stack
 
 HTML, CSS, vanilla JavaScript (ES modules), Canvas 2D, `node:test`.
+
+## Controls
+
+- Drag on the canvas to aim; the dotted line shows where the planet will go in the next 3 seconds (estimated from the 10 heaviest bodies). Release to launch.
+- **Mass** sets the size of the next planet, **Speed** and **Pause** control time.
+- **Add orbit** drops a planet on a circular orbit, **Reset** restores the starting system.
 
 ## Run
 
@@ -41,7 +49,7 @@ npm test
 ```
 index.html            page markup
 style.css             styles
-src/physics.js        gravity, integrator, orbit helpers (no DOM)
+src/physics.js        gravity, integrator, collisions, prediction (no DOM)
 src/main.js           canvas rendering and input
 test/physics.test.js  physics tests
 ```
