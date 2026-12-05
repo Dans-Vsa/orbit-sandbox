@@ -40,6 +40,40 @@ export function step(bodies, dt) {
   });
 }
 
+// Drawn size and collision size are the same; the exponent keeps the star around 16 px.
+export function radius(mass) {
+  return 4 * (mass / PLANET_MASS) ** 0.15;
+}
+
+export function touching(a, b) {
+  return Math.hypot(b.x - a.x, b.y - a.y) < radius(a.mass) + radius(b.mass);
+}
+
+// Inelastic merge: `into` takes the combined mass, centre of mass and momentum.
+function absorb(into, other) {
+  const mass = into.mass + other.mass;
+  for (const key of ['x', 'y', 'vx', 'vy']) {
+    into[key] = (into[key] * into.mass + other[key] * other.mass) / mass;
+  }
+  into.mass = mass;
+}
+
+// shortcut: overlap is only checked between steps, so very fast small bodies can tunnel; sweep if that shows.
+export function mergeCollisions(bodies) {
+  const alive = [...bodies];
+  for (let i = 0; i < alive.length; i++) {
+    for (let j = i + 1; j < alive.length; j++) {
+      if (!touching(alive[i], alive[j])) continue;
+      // The heavier object survives, so the caller can keep tracking it.
+      if (alive[j].mass > alive[i].mass) [alive[i], alive[j]] = [alive[j], alive[i]];
+      absorb(alive[i], alive[j]);
+      alive.splice(j, 1);
+      j = i; // the survivor grew and moved: check it against everyone again
+    }
+  }
+  return alive;
+}
+
 // A body on a circular (counter-clockwise on screen) orbit around `center`.
 export function orbitingBody(center, radius, angle, mass = PLANET_MASS) {
   const speed = Math.sqrt((G * (center.mass + mass)) / radius);
