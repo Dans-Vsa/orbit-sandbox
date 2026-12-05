@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  G, SOFTENING, STAR_MASS, accelerations, createBody, launchBody, mergeCollisions, orbitingBody, radius, step,
+  G, SOFTENING, STAR_MASS, accelerations, createBody, launchBody, mergeCollisions, orbitingBody, predictPath,
+  radius, step,
   withinRange,
 } from '../src/physics.js';
 
@@ -88,4 +89,22 @@ test('a chain of overlaps collapses into one body', () => {
   const merged = mergeCollisions(bodies);
   assert.equal(merged.length, 1);
   assert.equal(merged[0].mass, 300);
+});
+
+test('predictPath matches the real simulation without touching the live bodies', () => {
+  const star = createBody({ mass: STAR_MASS });
+  const ghost = orbitingBody(star, 150, 0);
+  const snapshot = structuredClone([star, ghost]);
+  const path = predictPath([star], ghost, 1, 1 / 240);
+  assert.deepEqual([star, ghost], snapshot);
+  run([star, ghost], 1);
+  assert.equal(path.length, 241);
+  assert.deepEqual(path.at(-1), { x: ghost.x, y: ghost.y });
+});
+
+test('predictPath stops at the first collision', () => {
+  const star = createBody({ mass: STAR_MASS });
+  const path = predictPath([star], createBody({ x: 60 }), 3, 1 / 240);
+  assert.ok(path.length > 1 && path.length < 721);
+  assert.ok(path.at(-1).x < radius(STAR_MASS) + radius(100));
 });

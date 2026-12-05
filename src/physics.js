@@ -91,6 +91,21 @@ export function launchBody(from, to, mass = PLANET_MASS) {
   return createBody({ x: from.x, y: from.y, vx: to.x - from.x, vy: to.y - from.y, mass });
 }
 
+// Path a new body would take, simulated on copies. Ends early if it would hit something.
+export function predictPath(bodies, body, seconds, dt) {
+  // shortcut: only the 10 heaviest bodies pull on the preview, to keep it cheap enough for every frame.
+  const others = [...bodies].sort((a, b) => b.mass - a.mass).slice(0, 10).map((b) => ({ ...b }));
+  const ghost = { ...body };
+  const world = [...others, ghost];
+  const path = [{ x: ghost.x, y: ghost.y }];
+  for (let i = 0; i < Math.round(seconds / dt); i++) {
+    if (others.some((b) => touching(b, ghost))) break;
+    step(world, dt);
+    path.push({ x: ghost.x, y: ghost.y });
+  }
+  return path;
+}
+
 export function withinRange(bodies, limit) {
   return bodies.filter((b) => Math.hypot(b.x, b.y) <= limit);
 }
