@@ -1,4 +1,6 @@
-import { STAR_MASS, createBody, launchBody, orbitingBody, step, withinRange } from './physics.js';
+import {
+  STAR_MASS, createBody, launchBody, mergeCollisions, orbitingBody, radius, step, withinRange,
+} from './physics.js';
 
 const canvas = document.getElementById('space');
 const ctx = canvas.getContext('2d');
@@ -8,6 +10,8 @@ const DT = 1 / 240;
 const RANGE = 5000;
 // shortcut: gravity is O(n^2) per step, so cap the bodies; use Barnes-Hut if more are needed.
 const MAX_BODIES = 150;
+const TRAIL_LENGTH = 90;
+const trails = new WeakMap();
 
 let bodies = [];
 let drag = null;
@@ -49,15 +53,16 @@ canvas.addEventListener('pointercancel', (e) => {
 });
 
 document.getElementById('add').addEventListener('click', () => {
-  // bodies[0] is the star; it is the heaviest body and never leaves the range in practice.
-  add(orbitingBody(bodies[0], 80 + Math.random() * 240, Math.random() * 2 * Math.PI));
+  if (!bodies.length) return reset();
+  const heaviest = bodies.reduce((a, b) => (b.mass > a.mass ? b : a));
+  add(orbitingBody(heaviest, 80 + Math.random() * 240, Math.random() * 2 * Math.PI));
 });
 document.getElementById('reset').addEventListener('click', reset);
 window.addEventListener('resize', resize);
 
-function dot(x, y, radius) {
+function dot(x, y, r) {
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
   ctx.fill();
 }
 
@@ -66,7 +71,13 @@ function draw() {
   const h = canvas.clientHeight;
   ctx.clearRect(-w / 2, -h / 2, w, h);
   ctx.fillStyle = '#fff';
-  for (const b of bodies) dot(b.x, b.y, b.mass >= STAR_MASS ? 16 : 4);
+  ctx.strokeStyle = 'rgba(240, 240, 250, 0.3)';
+  for (const b of bodies) {
+    ctx.beginPath();
+    for (const p of trails.get(b) ?? []) ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    dot(b.x, b.y, radius(b.mass));
+  }
   if (drag) {
     ctx.strokeStyle = '#fff';
     ctx.setLineDash([4, 6]);
@@ -78,6 +89,15 @@ function draw() {
   }
 }
 
+function record() {
+  for (const b of bodies) {
+    const trail = trails.get(b) ?? [];
+    trail.push({ x: b.x, y: b.y });
+    if (trail.length > TRAIL_LENGTH) trail.shift();
+    trails.set(b, trail);
+  }
+}
+
 let last = performance.now();
 let pending = 0;
 function frame(now) {
@@ -86,11 +106,13 @@ function frame(now) {
   last = now;
   while (pending >= DT) {
     step(bodies, DT);
+    bodies = mergeCollisions(bodies);
     pending -= DT;
   }
   bodies = withinRange(bodies, RANGE);
+  record();
   draw();
-  const planets = bodies.length - 1;
+  const planets = bodies.filter((b) => b.mass < STAR_MASS).length;
   const text = `${planets} ${planets === 1 ? 'planet' : 'planets'} in flight`;
   if (count.textContent !== text) count.textContent = text;
   requestAnimationFrame(frame);
