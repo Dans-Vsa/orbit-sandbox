@@ -12,6 +12,7 @@ header { top: 0; }
 footer { bottom: 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
 h1 { font-family: "D-DIN-Bold", "Arial Narrow", Arial, sans-serif; font-size: 48px; line-height: 0.95; letter-spacing: 0.96px; }
 header p, footer p { font-size: 12px; line-height: 2; letter-spacing: 0.96px; }
+footer .info { display: block; }
 footer div { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 label { display: flex; gap: 8px; align-items: center; font-size: 12px; letter-spacing: 0.96px; pointer-events: auto; }
 button, select {

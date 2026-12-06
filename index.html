@@ -12,11 +12,17 @@
   <canvas id="space" role="img" aria-label="Gravity simulation. Drag to launch a planet, or use the Add orbit button."></canvas>
   <header>
     <h1>Orbit Sandbox</h1>
-    <p>Drag anywhere to launch a planet</p>
+    <p>Drag to launch a planet. Right-drag or shift-drag to pan, scroll to zoom</p>
   </header>
   <footer>
-    <p id="count" aria-live="polite"></p>
+    <div class="info">
+      <p id="count" aria-live="polite"></p>
+      <p id="status" role="status"></p>
+    </div>
     <div>
+      <label>Scene
+        <select id="scene"></select>
+      </label>
       <label>Mass
         <select id="mass">
           <option value="100" selected>Small</option>
@@ -36,6 +42,7 @@
       <button type="button" id="pause">Pause</button>
       <button type="button" id="add">Add orbit</button>
       <button type="button" id="reset">Reset</button>
+      <button type="button" id="share">Share</button>
     </div>
   </footer>
   <script type="module" src="src/main.js"></script>
