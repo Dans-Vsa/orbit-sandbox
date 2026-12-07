@@ -1,7 +1,7 @@
 import {
   launchBody, mergeCollisions, orbitingBody, predictPath, radius, step, withinRange,
 } from './physics.js';
-import { createCamera, pan, toWorld as cameraToWorld, zoomAt } from './camera.js';
+import { createCamera, pan, pinch, toWorld as cameraToWorld, zoomAt } from './camera.js';
 import { SCENE_NAMES, buildScene } from './scenes.js';
 import { decodeBodies, encodeBodies } from './share.js';
 
@@ -26,6 +26,8 @@ let bodies = [];
 let drag = null;
 let paused = false;
 let panning = null;
+// Active touch points (pointerId -> screen offset); two of them make a pinch gesture.
+const touches = new Map();
 const camera = createCamera();
 
 function reset() {
@@ -48,7 +50,15 @@ function resize() {
 const offset = (e) => ({ x: e.clientX - canvas.clientWidth / 2, y: e.clientY - canvas.clientHeight / 2 });
 const toWorld = (e) => cameraToWorld(camera, offset(e));
 
+const pair = () => { const [a, b] = touches.values(); return { a: { ...a }, b: { ...b } }; };
+
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') {
+    touches.set(e.pointerId, offset(e));
+    canvas.setPointerCapture(e.pointerId);
+    if (touches.size === 2) drag = null; // second finger turns the launch into a pinch
+    if (touches.size > 1) return;
+  }
   if (drag || panning) return;
   canvas.setPointerCapture(e.pointerId);
   // Right or middle button, or shift + left button, pans; plain left button launches.
@@ -59,6 +69,12 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (touches.has(e.pointerId)) {
+    const before = touches.size === 2 ? pair() : null;
+    touches.set(e.pointerId, offset(e));
+    if (before) pinch(camera, before, pair());
+    if (touches.size > 1) return;
+  }
   if (drag?.id === e.pointerId) drag.to = toWorld(e);
   if (panning?.id === e.pointerId) {
     pan(camera, e.clientX - panning.x, e.clientY - panning.y);
@@ -67,12 +83,15 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 canvas.addEventListener('pointerup', (e) => {
+  // The last finger of a pinch must not launch a planet.
+  if (touches.delete(e.pointerId) && (touches.size > 0 || !drag)) return;
   if (panning?.id === e.pointerId) panning = null;
   if (drag?.id !== e.pointerId) return;
   add(launchBody(drag.from, toWorld(e), Number(massInput.value)));
   drag = null;
 });
 canvas.addEventListener('pointercancel', (e) => {
+  touches.delete(e.pointerId);
   if (drag?.id === e.pointerId) drag = null;
   if (panning?.id === e.pointerId) panning = null;
 });
@@ -81,6 +100,18 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   zoomAt(camera, Math.exp(-e.deltaY * 0.001), offset(e));
 }, { passive: false });
+
+// Keyboard: arrows pan, +/- zoom, Space pauses (while the canvas has focus).
+const KEY_PAN = 40;
+const KEY_PANS = { ArrowLeft: [KEY_PAN, 0], ArrowRight: [-KEY_PAN, 0], ArrowUp: [0, KEY_PAN], ArrowDown: [0, -KEY_PAN] };
+canvas.addEventListener('keydown', (e) => {
+  if (e.key in KEY_PANS) pan(camera, ...KEY_PANS[e.key]);
+  else if (e.key === '+' || e.key === '=') zoomAt(camera, 1.2, { x: 0, y: 0 });
+  else if (e.key === '-') zoomAt(camera, 1 / 1.2, { x: 0, y: 0 });
+  else if (e.key === ' ') pauseButton.click();
+  else return;
+  e.preventDefault();
+});
 
 document.getElementById('add').addEventListener('click', () => {
   if (!bodies.length) return reset();
