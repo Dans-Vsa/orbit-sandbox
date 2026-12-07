@@ -30,3 +30,23 @@ test('zoom is clamped', () => {
   zoomAt(cam, 1e-9, { x: 0, y: 0 });
   assert.equal(cam.zoom, MIN_ZOOM);
 });
+
+test('pinch keeps the world point under the fingers and scales by the spread', async () => {
+  const { pinch } = await import('../src/camera.js');
+  const cam = createCamera();
+  const prev = { a: { x: -50, y: 0 }, b: { x: 50, y: 0 } };
+  const next = { a: { x: -50, y: 10 }, b: { x: 150, y: 10 } }; // spread 100 -> 200, midpoint (50, 10)
+  const anchor = toWorld(cam, { x: 0, y: 0 });
+  pinch(cam, prev, next);
+  assert.equal(cam.zoom, 2);
+  const after = toWorld(cam, { x: 50, y: 10 });
+  assert.ok(Math.abs(after.x - anchor.x) < 1e-9 && Math.abs(after.y - anchor.y) < 1e-9);
+});
+
+test('pinch ignores fingers that start on the same spot', async () => {
+  const { pinch } = await import('../src/camera.js');
+  const cam = createCamera();
+  const p = { a: { x: 5, y: 5 }, b: { x: 5, y: 5 } };
+  pinch(cam, p, { a: { x: 0, y: 0 }, b: { x: 90, y: 0 } });
+  assert.deepEqual(cam, createCamera());
+});
