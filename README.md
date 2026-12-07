@@ -14,6 +14,9 @@ An interactive 2D gravity sandbox for the browser: fling planets around a star a
 - [x] Scene presets: solar system, binary stars, figure-eight three-body, planet ring
 - [x] Pan and zoom camera (zoom keeps the point under the cursor fixed)
 - [x] Shareable links: the current system is stored in the URL hash and validated on load
+- [x] Touch pinch-zoom and two-finger pan
+- [x] Keyboard controls and focus ring
+- [x] CI on Node 22 and 24
 - [ ] Touch polish, CI, v1.0.0 release
 
 ## Tech stack
@@ -25,6 +28,8 @@ HTML, CSS, vanilla JavaScript (ES modules), Canvas 2D, `node:test`.
 - Drag on the canvas to aim; the dotted line shows where the planet will go in the next 3 seconds (estimated from the 10 heaviest bodies). Release to launch.
 - **Mass** sets the size of the next planet, **Speed** and **Pause** control time.
 - Right-drag, middle-drag or shift-drag to pan; scroll to zoom.
+- Touch: pinch to zoom, drag with two fingers to pan.
+- Keyboard (canvas focused): arrow keys pan, `+` / `-` zoom, Space pauses.
 - **Scene** loads a preset (and **Reset** restarts it). **Share** writes the current system into the URL and copies the link.
 - **Add orbit** drops a planet on a circular orbit, **Reset** restores the starting system.
 
@@ -57,9 +62,15 @@ src/physics.js        gravity, integrator, collisions, prediction (no DOM)
 src/scenes.js         scene presets
 src/camera.js         pan and zoom maths
 src/share.js          encode/decode and validate shareable URL hashes
-src/main.js           canvas rendering and input
+src/main.js           canvas rendering and input (mouse, touch, keyboard)
+.github/workflows/    CI
+CHANGELOG.md          release notes
 test/*.test.js        physics, scene, camera and share tests
 ```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
