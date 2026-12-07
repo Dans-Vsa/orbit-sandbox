@@ -19,3 +19,15 @@ export function zoomAt(cam, factor, anchor) {
   cam.x = before.x - anchor.x / cam.zoom;
   cam.y = before.y - anchor.y / cam.zoom;
 }
+
+// Two-finger gesture: `prev` and `next` are { a, b } screen offsets of the two touches.
+// The world point under the old midpoint follows the new midpoint, and the finger spread sets the zoom.
+export function pinch(cam, prev, next) {
+  const mid = (t) => ({ x: (t.a.x + t.b.x) / 2, y: (t.a.y + t.b.y) / 2 });
+  const spread = (t) => Math.hypot(t.a.x - t.b.x, t.a.y - t.b.y);
+  if (spread(prev) < 1) return; // fingers on top of each other: no usable scale
+  const to = mid(next);
+  const from = mid(prev);
+  pan(cam, to.x - from.x, to.y - from.y);
+  zoomAt(cam, spread(next) / spread(prev), to);
+}
